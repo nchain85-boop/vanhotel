@@ -46,3 +46,7 @@ Needs Python with `bpy`, `numpy`, `scipy`, `scikit-image`, `pillow`, `openexr` a
     python3 bake.py BAKES 1024 40             # the light on the van, in every place. Set PANO to the folder holding the pano pictures
     python3 pack.py OUT BAKES ..              # small files for the page
     cd .. && python3 tools/stills.py && python3 tools/stamp.py
+
+## Make it yours
+
+The body shapes are one model. `warp()` in `js/van.js` moves every point of the round van to the matching place on a squarer or taller one, so doors, windows, trim and lining all follow, and the baked light still fits. The other wheels, the roof loads and the kitchen's runners and legs come from `extras()` in `blender/van.py`; light them with `EXTRA=1 python3 bake.py OUT 1024 40`.

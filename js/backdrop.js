@@ -4,8 +4,8 @@ import { tex, quadPass } from './van.js';
 import { at } from './files.js';
 const u = (value) => ({ value });
 export async function loadPlace(base, id, small) {
-  const dir = small ? 's/' : '', [k, inn, pano, hull, goods, orbit] = await Promise.all([fetch(at(`${base}view/${id}.json`)).then((r) => r.json()), tex(`${base}view/${dir}${id}-in.webp`), tex(`${base}view/${id}-pano.webp`, { mip: 1, round: 1 }), tex(`${base}light/${dir}hull-${id}.webp`), tex(`${base}light/${dir}goods-${id}.webp`), tex(`${base}view/${dir}${id}-orbit.webp`, { round: 1 })]);
-  return { id, k, in: inn, pano, orbit, hull, goods, all: [inn, pano, hull, goods, orbit] };
+  const dir = small ? 's/' : '', [k, inn, pano, hull, goods, extra, orbit] = await Promise.all([fetch(at(`${base}view/${id}.json`)).then((r) => r.json()), tex(`${base}view/${dir}${id}-in.webp`), tex(`${base}view/${id}-pano.webp`, { mip: 1, round: 1 }), tex(`${base}light/${dir}hull-${id}.webp`), tex(`${base}light/${dir}goods-${id}.webp`), tex(`${base}light/${dir}extra-${id}.webp`), tex(`${base}view/${dir}${id}-orbit.webp`, { round: 1 })]);
+  return { id, k, in: inn, pano, orbit, hull, goods, extra, all: [inn, pano, hull, goods, extra, orbit] };
 }
 /** Where the ground stops: walls in the yard, the edge of the roof in the city, the slope in the snow. Least x and z, then most. */
 const EDGES = { snow: [-15, -400, 400, 400], yard: [-4.75, -4.45, 16, 16.5], city: [-7.6, -7.2, 24, 22] };

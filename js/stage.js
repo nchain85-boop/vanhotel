@@ -8,6 +8,7 @@ const settle = (t) => { const k = 1 - Math.pow(1 - t, 3); return k + Math.sin(t 
 export const can3D = () => { try { const c = document.createElement('canvas').getContext('webgl2'); if (!c || (!c.getExtension('EXT_color_buffer_float') && !c.getExtension('EXT_color_buffer_half_float'))) return false; c.getExtension('WEBGL_lose_context')?.loseContext(); return typeof DecompressionStream === 'function'; } catch { return false; } };
 /** Where the camera stands (e), what it looks at (t), and how much must fit: half width and half height there. */
 const SHOTS = {
+  wheels: { e: [-2.3, 0.95, 5.2], t: [-0.02, 0.72, 0.6], w: 2.1, h: 0.95 }, load: { e: [-3.6, 2.9, 5.6], t: [-0.3, 1.75, 0], w: 2.2, h: 1.15 },
   whole: { e: [-3.0, 1.55, 6.4], t: [-0.12, 1.28, 0.1], w: 2.62, h: 1.75 }, door: { e: [-1.2, 1.62, 4.7], t: [0.05, 1.05, 0.1], w: 1.18, h: 1.05 }, bed: { e: [0.05, 1.56, 0.06], t: [-1.95, 1.06, -0.2], w: 0.86, h: 0.82 }, kitchen: { e: [-1.15, 1.70, 3.6], t: [0.12, 0.98, 0.7], w: 0.86, h: 0.8 }, lights: { e: [0.16, 1.46, -0.04], t: [-2.1, 1.30, -0.05], w: 0.86, h: 0.75 }, camp: { e: [-2.15, 1.55, 5.0], t: [-0.98, 0.92, 1.0], w: 1.55, h: 1.05 }, inside: { e: [-0.05, 1.42, -0.12], t: [-2.4, 1.25, -0.06], w: 0.90, h: 0.92 },
 };
 export const STEP_SHOT = ['whole', 'whole', 'door', 'bed', 'kitchen', 'lights', 'camp', 'whole'];
@@ -21,7 +22,7 @@ export class Stage {
   constructor(canvas, { small, still } = {}) {
     this.c = canvas; this.small = small; this.still = still; const r = this.r = new T.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance' }); r.toneMapping = T.NoToneMapping; r.outputColorSpace = T.LinearSRGBColorSpace; r.setClearColor(0, 1);
     this.scene = new T.Scene(); this.post = new Post(r); this.back = new Backdrop(G.time); this.air = new Air(G.time, small); this.scene.add(this.back.mesh, this.air.mesh); this.cam = new T.PerspectiveCamera(40, 1, 0.06, 60); this.places = new Map(); this.t = 0; this.scale = Math.min(devicePixelRatio || 1, small ? 1.75 : 2); this.full = this.scale; this.ms = []; this.turn = 1;
-    this.p = { back: 0, side: 0, bed: 0, kitchen: 0, bounce: 0 }; this.st = new Array(STAGES + 1).fill(0); this.v = { junk: 1, lamp: 0, strip: 0, lant: 0, hide: 0, head: 0, bare: 1 }; this.jobs = []; this.shot = 'whole'; this.from = null; this.sk = 1; this.look = { x: 0, y: 0, tx: 0, ty: 0 }; this.orb = { x: 0, y: 0, z: 1, tx: 0, ty: 0, tz: 1 }; this.pad = { b: 0, t: 0 }; this.lampsOn = true; this.lantOn = true;
+    this.p = { back: 0, side: 0, bed: 0, kitchen: 0, bounce: 0 }; this.st = new Array(STAGES + 1).fill(0); this.v = { junk: 1, lamp: 0, strip: 0, lant: 0, hide: 0, boxy: 0, high: 0, head: 0, bare: 1 }; this.jobs = []; this.shot = 'whole'; this.from = null; this.sk = 1; this.look = { x: 0, y: 0, tx: 0, ty: 0 }; this.orb = { x: 0, y: 0, z: 1, tx: 0, ty: 0, tz: 1 }; this.pad = { b: 0, t: 0 }; this.lampsOn = true; this.lantOn = true;
     canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.lost = true; this.onlost?.(); }); canvas.addEventListener('webglcontextrestored', () => this.onback?.());
   }
   async start() { this.van = await loadVan('', this.r, this.small); this.scene.add(this.van.g); }
@@ -42,9 +43,10 @@ export class Stage {
   zoomBy(k) { this.orb.tz = clamp(this.orb.tz * k, 0.45, 1.12); }
   get inside() { return IN.has(this.shot); }
   /** The camera for a named shot at this shape of screen. The controls cover part of the picture, so the middle is moved clear of them. */
-  frame(name) { const s = SHOTS[name], e = V(...s.e), t = V(...s.t), a = this.W / this.H, d = e.distanceTo(t), free = 1 - this.pad.b - this.pad.t, wide = 1 - Math.abs(this.pad.r ?? 0), half = Math.max(s.h / free, s.w / a / wide); return { e, t, f: half / d, sy: (this.pad.b - this.pad.t), sx: this.pad.r ?? 0 }; }
+  frame(name) { const s = SHOTS[name], e = V(...s.e), t = V(...s.t), tall = IN.has(name) || name === 'wheels' ? 0 : this.v.high; t.y += 0.14 * tall; const a = this.W / this.H, d = e.distanceTo(t), pad = this.padE ?? this.pad, free = 1 - pad.b - pad.t, wide = 1 - Math.abs(pad.r ?? 0), half = Math.max((s.h + 0.22 * tall) / free, s.w / a / wide); return { e, t, f: half / d, sy: pad.b - pad.t, sx: pad.r ?? 0 }; }
   snap() { return { e: this.eye.clone(), t: this.tgt.clone(), f: this.f, sy: this.sy, sx: this.sx }; }
   camera(dt) {
+    { const a = this.padE, b = this.pad, k = !a || !this.expo || this.still ? 1 : 1 - Math.exp(-dt * 8); this.padE = { b: mix(a?.b ?? 0, b.b, k), t: mix(a?.t ?? 0, b.t, k), r: mix(a?.r ?? 0, b.r ?? 0, k) }; }
     let q = this.frame(this.shot); if (this.sk < 1 && this.from) { const a = this.from, k = this.sk; const e = a.e.clone().lerp(q.e, k); q = { e, t: a.t.clone().lerp(q.t, k), f: mix(a.f, q.f, k), sy: mix(a.sy, q.sy, k), sx: mix(a.sx, q.sx, k) }; }
     const L = this.look, O = this.orb, g = 1 - Math.exp(-dt * 6), Y = V(0, 1, 0); for (const k of ['x', 'y']) { L[k] += (L['t' + k] - L[k]) * g; O[k] += (O['t' + k] - O[k]) * g; } O.z += (O.tz - O.z) * g;
     const inn = this.inside, e = q.e.clone(), t = q.t.clone(), br = this.still ? 0 : 1; this.eye = q.e; this.tgt = q.t; this.f = q.f; this.sy = q.sy; this.sx = q.sx; { const d = t.clone().sub(e); d.applyAxisAngle(Y, -L.x * 0.5); d.y += L.y * 0.7; t.copy(e).add(d); }
@@ -57,7 +59,7 @@ export class Stage {
     this.t += dt; if (this.turn < 1) this.turn = Math.min(1, this.turn + dt / 1.5);
     for (const j of [...this.jobs]) { j.t += dt; if (j.t < 0 || j.dead) continue; if (j.from === null) j.from = j.o[j.k]; const k = clamp(j.t / j.secs); j.o[j.k] = mix(j.from, j.to, k >= 1 ? 1 : j.by(k)); if (k >= 1) { j.dead = true; j.done(true); } } this.jobs = this.jobs.filter((j) => !j.dead);
     if (!this.place) return; this.camera(dt); const v = this.v, M = MOOD[this.place.id], P = this.p, U = G;
-    U.time.value = this.t; U.st.value = this.st; U.junk.value = v.junk; U.bare.value = v.bare; U.open.value = clamp(P.back * 0.72 + P.side * 0.42); U.stripI.value = v.strip * M.lamp; U.lampI.value = v.lamp * M.lamp; U.lantI.value = v.lant * M.lamp; U.hide.value = v.hide; U.headI.value = v.head;
+    U.time.value = this.t; U.st.value = this.st; U.junk.value = v.junk; U.bare.value = v.bare; U.open.value = clamp(P.back * 0.72 + P.side * 0.42); U.stripI.value = v.strip * M.lamp; U.lampI.value = v.lamp * M.lamp; U.lantI.value = v.lant * M.lamp; U.hide.value = v.hide; U.form.value.set(v.boxy, v.high); U.headI.value = v.head;
     this.van.pose(P); if (this.van.nodes.junk) this.van.nodes.junk.visible = v.junk > 0.01; this.back.look(this.cam, this.inside ? 1 : this.wasIn && this.sk < 0.3 ? 1 : 0); this.wasIn = this.inside || (this.wasIn && this.sk < 0.3);
     const dark = this.inside ? 1 + 0.55 * (1 - U.open.value) * (1 - 0.6 * v.lamp) : 1; this.expo = this.expo ? this.expo + (M.expo * dark - this.expo) * (1 - Math.exp(-dt * 2.2)) : M.expo * dark;
   }
@@ -72,9 +74,11 @@ export class Stage {
   refresh() { if (this.van) this.van.refresh(); for (const p of this.places.values()) if (!p.then) p.all.forEach((t) => { t.needsUpdate = true; }); }
 
   // ---- the makeover ----
+  /** Change the body, slowly enough to watch it happen. */
+  shape(k, quick) { this.kit = k; const v = this.v, t = quick ? 0 : 1.6; this.van.parts(k); this.go(v, 'boxy', k.body === 'boxy' ? 1 : 0, t); return this.go(v, 'high', k.roof === 'high' ? 1 : 0, t); }
   /** Put everything where it belongs after n steps, at once. */
   setTo(n, { parked = false } = {}) {
-    this.jobs.forEach((j) => { j.dead = true; j.done(false); }); this.jobs = []; for (let i = 1; i <= STAGES; i++) this.st[i] = i <= n ? 1 : 0; const v = this.v, P = this.p; v.junk = n ? 0 : 1; v.bare = n >= 2 ? 0 : 1; P.side = n >= 1 ? 1 : 0; P.bed = n >= 3 ? 1 : 0; P.kitchen = n >= 4 ? 1 : 0; P.back = n >= 2 ? 1 : 0; const l = n >= 5 && this.lampsOn ? 1 : 0; v.lamp = v.strip = l; v.lant = n >= 6 && this.lantOn ? 1 : 0; v.hide = 0; if (parked) { P.side = P.kitchen = P.back = 0; } this.hidden = false;
+    this.jobs.forEach((j) => { j.dead = true; j.done(false); }); this.jobs = []; for (let i = 1; i <= STAGES; i++) this.st[i] = i <= n ? 1 : 0; const v = this.v, P = this.p; v.junk = n ? 0 : 1; v.bare = n >= 2 ? 0 : 1; P.side = n >= 1 ? 1 : 0; P.bed = n >= 3 ? 1 : 0; P.kitchen = n >= 4 ? 1 : 0; P.back = n >= 2 ? 1 : 0; const l = n >= 5 && this.lampsOn ? 1 : 0; v.lamp = v.strip = l; v.lant = n >= 6 && this.lantOn ? 1 : 0; v.hide = 0; if (parked) { P.side = P.kitchen = P.back = 0; } this.hidden = false; if (this.kit) { v.boxy = this.kit.body === 'boxy' ? 1 : 0; v.high = this.kit.roof === 'high' ? 1 : 0; }
   }
   /** Do step n, with its own small performance. say(name) lets the sounds follow. */
   async step(n, say = () => {}) {

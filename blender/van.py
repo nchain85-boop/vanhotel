@@ -271,6 +271,58 @@ def junk():
     q = lambda x: add(x, -1, 'junk'); r = np.random.default_rng(1)
     for x, y, z, w, h, d, a in ((-1.55, .50, -.42, .50, .36, .42, .1), (-1.50, .86, -.45, .36, .26, .34, -.25), (-.95, .50, -.50, .42, .30, .36, -.12)): q(box(w, h, d, .006, 2, shade_of('#b08a5c', r.uniform(.85, 1.05)), 'card', .4).rot(y=a).move(x, y, z)); q(box(w * .98, .002, .05, 0, 1, '#cdb48a', 'card').rot(y=a).move(x, y + h + .001, z))
     q(lathe([(0, 0), (.085, 0), (.087, .006), (.085, .19), (.088, .195), (.080, .197), (.078, .18), (0, .18)], 32, '#c8c8c4', 'steel').move(-1.1, .50, .30)); q(lathe([(.20, 0), (.30, .01), (.315, .08), (.30, .16), (.20, .17), (.19, .08), (.20, 0)], 40, '#1b1c1e', 'rubber').move(-.35, .50, -.42))
+def extras():
+    """Parts to swap in: two more sets of wheels and two more loads for the roof. Each piece knows which choice it belongs to (var)."""
+    o = []
+    def put(q, var, st): q.node = var; q.st = st; q.w = None; q.var = var; o.append(q)
+    def wheels(var, parts):
+        for ax in AX:
+            for s in (-1, 1): [put(q.copy().rot(x=np.pi / 2 * s).move(ax, WR, s * .745), var, 0) for q in parts]
+    tyre = lambda tw, r, m=56: lathe([(.205, -tw * .85), (.225, -tw), (.280, -tw * .98), (r - .012, -tw * .84), (r, -tw * .62), (r, tw * .62), (r - .012, tw * .84), (.280, tw * .98), (.225, tw), (.205, tw * .85)], m, '#191a1c', 'rubber')
+    # deep tread on black steel
+    P = [tyre(.104, .306)]
+    for i in range(30):
+        for y, w, d in ((-.078, .046, 0), (-.026, .042, .5), (.026, .042, 0), (.078, .046, .5)): a = (i + d) / 30 * 2 * np.pi; P.append(box(.020, w, .044, .004, 1, '#1d1e20', 'rubber').rot(y=.22 if y > 0 else -.22).move(.3085, y - w / 2, 0).rot(y=a))
+        a = i / 30 * 2 * np.pi; P.append(box(.034, .012, .026, .003, 1, '#1d1e20', 'rubber').move(.290, .099, 0).rot(y=a))
+    P.append(lathe([(.212, -.08), (.212, .068), (.205, .078), (.196, .070), (.186, .030), (.150, .020), (.120, .050), (.080, .056), (.0, .056)], 48, '#26282b', 'enamel'))
+    for k in range(8): t = k / 8 * 2 * np.pi; P.append(lathe([(.017, 0), (0, .001)], 14, '#050506', 'black').move(.166 * np.cos(t), .0275, .166 * np.sin(t)))
+    for k in range(5): t = k / 5 * 2 * np.pi; P.append(lathe([(.010, 0), (.010, .012), (.007, .016), (0, .016)], 6, '#d9d9d9', 'chrome').move(.098 * np.cos(t), .053, .098 * np.sin(t)))
+    P.append(lathe([(.045, .050), (.045, .076), (.038, .084), (0, .086)], 24, '#26282b', 'enamel')); wheels('wheel:chunky', P)
+    # five polished spokes
+    P = [tyre(.092, WR)] + [lathe([(WR + .0015, a - .004), (WR - .006, a), (WR + .0015, a + .004)], 48, '#08090a', 'black') for a in (-.045, -.015, .015, .045)]
+    P.append(lathe([(.212, -.08), (.214, .066), (.209, .076), (.200, .072), (.192, .050), (.186, -.02), (.0, -.02)], 56, '#8d9194', 'steel')); P.append(lathe([(.184, -.018), (0, -.017)], 40, '#101113', 'black'))
+    for k in range(5):
+        def spoke(u, v): r = .035 + .160 * u; w = (.030 + .012 * abs(u - .45) * 2); return (r, .058 - .018 * u * u + .010 * np.sin(np.pi * v) ** .6, (v - .5) * 2 * w)
+        P.append(solid(sheet(spoke, 8, 8, '#d3d6d8', 'chrome'), .030).rot(y=k / 5 * 2 * np.pi)); t = (k + .5) / 5 * 2 * np.pi; P.append(lathe([(.009, 0), (.009, .010), (0, .013)], 6, '#e2e2e2', 'chrome').move(.056 * np.cos(t), .052, .056 * np.sin(t)))
+    P.append(lathe([(.070, .020), (.070, .052), (.060, .060), (.040, .064), (.036, .078), (0, .082)], 36, '#d3d6d8', 'chrome')); wheels('wheel:mag', P)
+    # two surfboards
+    def board(x, y, z, l, w, c, c2, a, thick=.060):
+        def f(u, v, k):
+            t = 2 * u - 1; h = w / 2 * max(1 - abs(t + .06) ** 2.7, 0) ** .62 * (1 - .10 * max(-t, 0)); e = v * 2 - 1; return (t * l / 2, .10 * max(t, 0) ** 2.4 + .035 * max(-t, 0) ** 2.6 + k * thick / 2 * max(1 - abs(e) ** 2.6, 0) ** .5 * max(1 - abs(t) ** 4, 0) ** .5, h * e)
+        top = sheet(lambda u, v: f(u, v, 1), 60, 26, c, 'enamel'); bot = sheet(lambda u, v: f(u, 1 - v, -1), 60, 26, c, 'enamel'); q = right(join([top, bot])); e = q.v[:, 2] / (w / 2); t = q.v[:, 0] / (l / 2); q.c = np.where(((np.abs(e - .30) < .10) | (np.abs(e - .55) < .045))[:, None], srgb(c2), srgb(c)); q.c[np.abs(e) < .02] = srgb('#a97d4e')
+        fin = [solid(sheet(lambda u, v: (-l * .40 - .10 * v - .05 * u * (1 - v), thick * .3 + .11 * v, s + .0 * u), 2, 6, INK, 'black'), .006).move(0, 0, 0) for s in (0,)]
+        for p in [q] + fin: put(p.rot(y=a).move(x, y, z), 'roof:boards', 7)
+    board(-.50, 2.104, -.15, 2.15, .54, '#efe5cf', '#d9622b', .015); board(-.42, 2.176, -.10, 1.95, .50, '#4f9a98', '#efe5cf', -.03)
+    for x in (-1.10, .12): put(tube(curve([(x, 2.062, -.43), (x, 2.12, -.42), (x, 2.215, -.30), (x, 2.222, -.05), (x, 2.215, .17), (x, 2.12, .24), (x, 2.062, .43)], 40), .009, 6, '#26272b', 'black'), 'roof:boards', 7)
+    # an open canoe, upside down
+    cl, cw, ch = 3.30, .80, .33
+    def hull(u, v): t = 2 * u - 1; e = 2 * v - 1; k = max(1 - abs(t) ** 2.5, 0) ** .72; th = e * np.pi / 2; w = cw / 2 * k + .004; top = ch - .012 * t * t; rise = .085 * abs(t) ** 3.2; return (t * cl / 2 * (1 - .035 * (1 - abs(e)) * abs(t) ** 8), -rise + (top + rise) * np.abs(np.cos(th)) ** .62, w * np.sign(e) * np.abs(np.sin(th)) ** .80)
+    A = (-.50, 2.092, 0); hq = solid(sheet(hull, 72, 34, '#b23a28', 'enamel'), .008); put(hq.move(*A), 'roof:canoe', 7)
+    for s in (-1, 1): put(tube([np.array(hull(u, .5 + .5 * s)) + A for u in np.linspace(0, 1, 60)], .013, 8, OAK2, 'wood'), 'roof:canoe', 7)
+    put(tube([np.array(hull(u, .5)) + A + np.array([0, .004, 0]) for u in np.linspace(.01, .99, 60)], .010, 6, '#efe5cf', 'enamel'), 'roof:canoe', 7)
+    for x in (-.55, .55): put(slab(x - .03, x + .03, -.018, .004, -.33, .33, .004, OAK, 'wood', along='z').move(*A), 'roof:canoe', 7)
+    for x in (-1.12, .16): u = (x - A[0]) / cl + .5; put(tube([(x, 2.062, -.44)] + [np.array(hull(u, v)) + A + np.array([0, .006, 0]) + np.array([0, 0, .006 * (2 * v - 1)]) for v in np.linspace(.02, .98, 40)] + [(x, 2.062, .44)], .009, 6, '#26272b', 'black'), 'roof:canoe', 7)
+    # what holds the kitchen up: runners in three lengths either side, and a leg at each front corner that drops out of its sleeve
+    x0, x1, z0, z1 = KIT; ZN = '#b4b8bb'
+    def hold(q, node): put(q, node, 4); q.var = 'hold'
+    for e, s in ((x0, -1), (x1, 1)):
+        at = lambda a, b: sorted((e + s * a, e + s * b))
+        hold(slab(*at(0, .008), .536, .578, .31, .705, .002, ZN, 'steel'), 'kitchen'); hold(slab(*at(.009, .017), .531, .583, .31, .79, .002, '#9ea3a7', 'steel'), 'rail'); hold(slab(*at(.018, .027), .526, .590, .30, .80, .002, ZN, 'steel'), '')
+        hold(slab(*at(.0165, .0185), .553, .561, .32, .78, .0005, '#17181a', 'black'), 'rail'); hold(slab(*at(.0075, .0095), .553, .561, .32, .70, .0005, '#17181a', 'black'), 'kitchen')
+        hold(slab(*at(.001, .039), .535, .905, .716, .754, .004, '#2b2d31', 'enamel'), 'kitchen'); [hold(slab(*at(-.004, .042), y, y + .018, .712, .758, .003, ZN, 'steel'), 'kitchen') for y in (.575, .86)]
+        hold(slab(*at(.005, .035), .540, .900, .720, .750, .003, ZN, 'steel'), 'leg1'); hold(slab(*at(.009, .031), .537, .897, .724, .746, .003, '#d5d8da', 'steel'), 'leg2'); hold(slab(*at(-.010, .050), .522, .536, .702, .768, .005, '#1a1b1d', 'rubber'), 'leg2')
+        hold(lathe([(.012, 0), (.012, .010), (.009, .014), (0, .014)], 16, '#d9622b', 'enamel').rot(z=-np.pi / 2 * s).move(e + s * .039, .60, .735), 'kitchen')
+    return o
 def build():
     S.clear(); BULBS.clear(); LANTERN.clear(); shell(); outside(); cab(); lining(); bed(); cabinet(); kitchen(); curtains(); lights(); camp(); rack(); junk(); return S
 if __name__ == '__main__':

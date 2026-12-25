@@ -18,7 +18,7 @@ export class Sound {
   play(k) {
     if (!this.on) return;
     if (k === 'spray') for (let i = 0; i < 4; i++) this.puff(5200, 0.07, 0.75, 0.6, i * 0.85, 'highpass', 0.12); if (k === 'slide') { this.puff(420, 0.22, 1.0, 1.2, 0, 'bandpass', 0.2); this.puff(180, 0.4, 0.12, 1, 0.98); } if (k === 'wood') for (let i = 0; i < 9; i++) { this.puff(700 + Math.random() * 700, 0.25, 0.05, 3, i * 0.26 + Math.random() * 0.06); this.tone(210 + Math.random() * 90, 120, 0.06, 0.12, 'triangle', i * 0.26); }
-    if (k === 'creak') for (let i = 0; i < 12; i++) this.tone(260 + i * 9, 240 + i * 10, 0.05, 0.02, 'sawtooth', i * 0.09); if (k === 'thud') { this.tone(120, 45, 0.22, 0.4); this.puff(300, 0.3, 0.12, 0.8); } if (k === 'clink') [2900, 3700].forEach((f, i) => this.tone(f, f * 0.99, 0.35, 0.04, 'sine', i * 0.09)); if (k === 'cloth') this.puff(1400, 0.10, 1.2, 0.5, 0, 'bandpass', 0.35);
+    if (k === 'morph') { this.puff(260, 0.16, 1.5, 0.8, 0, 'bandpass', 0.5); this.tone(150, 90, 0.18, 0.2, 'sine', 1.45); } if (k === 'creak') for (let i = 0; i < 12; i++) this.tone(260 + i * 9, 240 + i * 10, 0.05, 0.02, 'sawtooth', i * 0.09); if (k === 'thud') { this.tone(120, 45, 0.22, 0.4); this.puff(300, 0.3, 0.12, 0.8); } if (k === 'clink') [2900, 3700].forEach((f, i) => this.tone(f, f * 0.99, 0.35, 0.04, 'sine', i * 0.09)); if (k === 'cloth') this.puff(1400, 0.10, 1.2, 0.5, 0, 'bandpass', 0.35);
     if (k === 'click') { this.puff(2600, 0.3, 0.02, 3); this.tone(900, 700, 0.03, 0.06, 'square'); } if (k === 'latch') { this.puff(1700, 0.25, 0.04, 4); this.puff(420, 0.25, 0.1, 2, 0.12); }
     if (k === 'engine') for (let i = 0; i < 26; i++) this.tone(58 + Math.min(i, 9) * 4, 44, 0.12, 0.16, 'sawtooth', i * 0.065, this.far);
   }

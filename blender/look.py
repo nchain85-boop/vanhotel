@@ -25,5 +25,6 @@ def pose(q, opened):
     if q.node in ('doorF', 'doorN'):
         s = -1 if q.node == 'doorF' else 1; h = np.array([-L - .01, 0, s * RW]); a = s * 1.95; q.v = q.v - h; q.rot(y=a); q.v = q.v + h
     if q.node == 'slide': q.move(-1.12, 0, .075)
-    if q.node == 'kitchen': q.move(0, 0, .60)
+    if q.node in ('kitchen', 'leg1', 'leg2'): q.move(0, dict(leg1=-.265, leg2=-.518).get(q.node, 0), .60)
+    if q.node == 'rail': q.move(0, 0, .30)
 if __name__ == '__main__': show(sys.argv[1], sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 900, *( [bool(int(sys.argv[4])), int(sys.argv[5])] if len(sys.argv) > 5 else []))

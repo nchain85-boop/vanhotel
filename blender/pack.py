@@ -18,3 +18,4 @@ for f in sorted(os.listdir(K)):
 if os.path.exists(f'{K}/van.bin.gz'):
     shutil.copy(f'{K}/van.bin.gz', f'{S}/data/van.bin.gz'); L = json.load(open(f'{K}/light.json')); m = json.load(open(f'{K}/van.json')) if os.path.exists(f'{K}/van.json') else None
     if m: m['light'] = L; json.dump(m, open(f'{S}/data/van.json', 'w'), separators=(',', ':'))
+if os.path.exists(f'{K}/extra.json'): [shutil.copy(f'{K}/extra.{e}', f'{S}/data/extra.{e}') for e in ('json', 'bin.gz')]
