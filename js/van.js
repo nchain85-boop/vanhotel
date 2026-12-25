@@ -109,6 +109,10 @@ void main(){ vec3 V = normalize(cameraPosition - vW), N0 = normalize(vN); if (do
 #ifdef TRIM
   E = max(E, vec3(hereK * .34) * (1. - inn)); // strips half sunk in the body, where the baked light has gaps
 #endif
+#ifdef EARLY
+  { // The light was worked out with everything in place, so what is covered later (floor under the bed, back of the rolled rug) needs some of its own until then
+    float d = min(length(vP - vec3(-2.05, 1.0, 0.)), length(vP - vec3(.18, 1.0, .85))); E = max(E, hereK * EARLY); }
+#endif
   E *= envK * mix(1., mix(.16, 1., open), inn); vec3 Ee = E;
 #ifdef SKIN
   { float s = inn * form.y * smoothstep(1.78, 1.84, vP.y); Ee = max(Ee, hereK * envK * .09 * open * s); E = Ee; } // skin that was hidden behind the lining when it was lit
@@ -168,6 +172,7 @@ export class Van {
     if (f[1]) D.DETAIL = 1; if (e.g === 'hull') D.HULL = 1; if (e.m === 'body') { D.BODY = 1; D.OLDEN = '1.'; } if (e.st === 0 && e.g !== 'extra' && ['chrome', 'enamel', 'rim', 'trim'].includes(e.m)) D.OLDEN = e.m === 'chrome' ? '1.' : '.8';
     if (['', 'slide', 'doorF', 'doorN', 'roof:boards', 'roof:canoe'].includes(e.node) && [0, 2, 5, 7].includes(e.st)) D.WARP = e.st === 7 ? 2 : e.st === 0 ? 0 : 1; if (e.st === 7 && e.g === 'goods' && e.m === 'black') D.RACK = 1; if (e.node === 'wheel' && e.m === 'rubber') D.TYRE = 1; if (e.m === 'rim') D.RIM = 1; if (e.g === 'hull' && (e.m === 'body' || (e.st === 2 && e.m === 'enamel'))) D.SKIN = 1;
     if (e.st > 0) { D.STEP = e.st; D.GROW = { 2: 'clamp((2.0 - vP.x) / 4.1 * .72 + .28 * fract(vP.y * 5.7 + floor(vP.z * 7.) * .37), 0., .995)', 3: 'clamp((vP.y - .5) / .62 * .30, 0., .40)', 4: '.02 + clamp((vP.y - .5) / .75, 0., 1.) * .30', 5: e.m === 'curtain' ? '(1.72 - vP.y) / .56 * .35' : '.02', 6: e.m === 'carpet' ? '0.' : '.35 + clamp(vP.y / 1.1, 0., 1.) * .45', 7: 'clamp((vP.y - 1.95) / .95, 0., 1.) * .45' }[e.st]; }
+    if (e.g === 'hull' && e.st === 2) D.EARLY = '(.34 / (.55 + 1.5 * d * d)) * (.55 + .45 * abs(N0.y)) * (1. - smoothstep(.5, 1., st[3]))'; if (e.st === 3 && e.node !== 'bedding' && (e.m === 'wood' || e.m === 'cotton')) D.EARLY = '.15 * (.6 + .4 * abs(N0.x)) * (1. - smoothstep(.5, 1., st[3])) + 0. * d'; if (e.m === 'carpet') D.EARLY = '.24 * (.6 + .4 * N0.y) * (1. - smoothstep(.9, 1., st[6])) + 0. * d';
     if (e.node === 'bedding') { D.BEDDING = 1; D.GROW = '.62'; } if (e.node === 'junk') D.JUNK = 1; if (e.m === 'carpet') D.CARPET = 1; if (e.m === 'curtain') { D.SHEER = '1.'; D.SWAY = '(1.7 - p.y) * 2.'; } if (e.m === 'leaf') D.SHEER = '.6';
     const warm = 'vec3(1., .56, .24)', glow = { bulb: ['step(.02, lampI) * lampI', `${warm} * 5.5`], strip: ['stripI', `${warm} * 3.4`], shade: ['lampI * .92', 'vec3(1., .55, .25) * 1.25 * (.62 + .5 * smoothstep(1.55, 1.44, vP.y))'], lanternglass: ['lantI', 'vec3(1., .60, .27) * 5.5'], tail: ['headI', 'vec3(1., .03, .02) * 2.4'], lens: ['headI', 'vec3(1., .86, .62) * 5.'] }[e.m];
     if (glow) [D.GLOW, D.GLOWC] = glow; if (e.m === 'glass') D.GLASS = 1; if (e.g === 'hull' && (e.m === 'chrome' || e.m === 'trim')) D.TRIM = 1;
