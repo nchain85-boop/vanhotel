@@ -8,7 +8,7 @@ export class Sound {
       const bed = (buf, type, f, q, to) => { const s = a.createBufferSource(), fl = a.createBiquadFilter(), g = a.createGain(); s.buffer = buf; s.loop = true; s.loopEnd = 3.95; fl.type = type; fl.frequency.value = f; fl.Q.value = q; g.gain.value = 0; s.connect(fl).connect(g).connect(to); s.start(0, Math.random() * 3); return g.gain; };
       this.beds = { water: bed(this.pink, 'bandpass', 420, 0.6, this.far), wind: bed(this.pink, 'bandpass', 300, 0.9, this.far), rain: bed(this.white, 'bandpass', 2300, 0.4, this.far), roof: bed(this.white, 'highpass', 4200, 0.4, this.out), hum: bed(this.pink, 'lowpass', 160, 0.5, this.far) };
     }
-    await this.a.resume(); this.on = true; this.out.gain.setTargetAtTime(0.8, this.a.currentTime, 0.5); clearInterval(this.iv); this.iv = setInterval(() => this.little(), 170); this.mood(this.place, this.open);
+    await this.a.resume(); this.on = true; this.out.gain.setTargetAtTime(0.26, this.a.currentTime, 0.5); clearInterval(this.iv); this.iv = setInterval(() => this.little(), 170); this.mood(this.place, this.open);
   }
   stop() { this.on = false; clearInterval(this.iv); if (this.a) { this.out.gain.setTargetAtTime(0, this.a.currentTime, 0.2); setTimeout(() => !this.on && this.a.suspend(), 1000); } }
   mood(place, open) { this.place = place; this.open = open; if (!this.on) return; const t = this.a.currentTime, B = this.beds, set = (p, v) => p.setTargetAtTime(v, t, 0.6), is = (p) => (place === p ? 1 : 0); set(this.far.frequency, 500 + 7500 * open); set(B.water, is('lake') * (0.10 + 0.12 * open)); set(B.wind, is('snow') * (0.12 + 0.16 * open) + is('yard') * 0.05); set(B.rain, is('city') * (0.03 + 0.05 * open)); set(B.roof, is('city') * 0.012); set(B.hum, is('city') * 0.35 + is('yard') * 0.18); }
