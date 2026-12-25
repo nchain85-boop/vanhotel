@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hotel Handbrake: a tiny hotel built in a van</title>
+<meta name="description" content="Turn a rusty van into a hotel with one room, then choose where to wake up. A 3D concept by Tidewright.">
+<meta name="theme-color" content="#12343a">
+<meta property="og:title" content="Hotel Handbrake">
+<meta property="og:description" content="Turn a rusty van into a hotel with one room, then choose where to wake up.">
+<meta property="og:image" content="https://nchain85-boop.github.io/vanhotel/share.jpg">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/overpass.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/app.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<main id="app">
+  <canvas id="scene" tabindex="0" role="img"></canvas>
+  <img id="flat" alt="" hidden>
+  <header id="top"><p id="brand"><b>Hotel</b> Handbrake</p><nav><button id="sound" type="button"></button><button id="lang" type="button"></button><button id="menu" type="button"></button></nav></header>
+  <section id="desk" aria-live="polite"></section>
+  <p id="hint" hidden></p>
+  <dialog id="about"></dialog>
+  <div id="wait"><div class="keys" aria-hidden="true"></div><p></p></div>
+</main>
+<noscript><p style="padding:2rem">Hotel Handbrake is a 3D concept by Tidewright. It needs JavaScript.</p></noscript>
+</body>
+</html>

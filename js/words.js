@@ -1,0 +1,29 @@
+// Every sentence on the page, English beside Chinese.
+export const WORDS = {
+  title: ['Hotel Handbrake: a tiny hotel built in a van', 'Hotel Handbrake：把小货车改成迷你酒店'],
+  about: ['Hotel Handbrake is a concept website by Tidewright. The van, the places and the prices are invented, and nothing is for sale.', 'Hotel Handbrake 是 Tidewright 的概念网站。车、地点和价格都是虚构的，不出售任何东西。'],
+  concept: ['A concept by Tidewright', 'Tidewright 概念作品'],
+  loading: ['Looking for the keys', '正在找钥匙'], failed: ['The van did not load. Check your connection.', '车没有加载出来，请检查网络。'], retry: ['Try again', '再试一次'],
+  h_start: ['I couldn’t afford a hotel, so I bought this.', '住不起酒店，我就买了这辆车。'],
+  p_start: ['One old van, {van}. No bed, and a view of a brick wall. Seven jobs turn it into a hotel with one room.', '一辆旧货车，{van}。没有床，窗外是一堵砖墙。七个步骤，把它变成只有一间房的酒店。'],
+  spent: ['Spent so far', '已花费'], job: ['Job {n} of 7', '第 {n} 步，共 7 步'],
+  paint: ['Paint', '喷漆'], timber: ['Timber', '木板'], bed: ['Bed', '床'], kitchen: ['Kitchen', '厨房'], lights: ['Lights', '灯光'], welcome: ['Welcome', '迎宾'], sign: ['Sign', '招牌'],
+  do_paint: ['Paint the van', '给车喷漆'], do_timber: ['Line it with wood', '铺上木板'], do_bed: ['Fold down the bed', '放下床'], do_kitchen: ['Slide out the kitchen', '拉出厨房'], do_lights: ['Turn on the lights', '把灯打开'], do_welcome: ['Roll out the carpet', '铺开红毯'], do_sign: ['Light up the sign', '点亮招牌'],
+  t_paint: ['Clear out the boxes, sand off the rust and pick a colour.', '清走纸箱，磨掉锈迹，选一个颜色。'], t_timber: ['Boards for the floor, the walls and the ceiling. The wall outside stays.', '地板、墙面和车顶都铺上木板。外面那堵墙还在。'], t_bed: ['It folds up against the side by day. Sleeps two, if they like each other.', '白天可以收起来靠在车壁上。能睡两个人，前提是感情好。'], t_kitchen: ['Two rings, a sink and one good kettle, on a drawer that slides out of the side.', '两个炉头、一个水槽、一把好水壶，都装在可以从侧门拉出的抽屉上。'], t_lights: ['Curtains, reading lamps, and a string of bulbs round the back doors.', '窗帘、阅读灯，再绕着后门挂一串小灯。'], t_welcome: ['A red carpet, a reception bell and one very smart tree.', '一条红毯、一个前台铃，还有一棵很体面的小树。'], t_sign: ['It’s a hotel. People should know.', '这是一家酒店，得让大家知道。'],
+  colour: ['Colour', '颜色'], fabric: ['Cupboards and cushion', '柜门和靠垫'],
+  tangerine: ['Tangerine', '橘色'], pine: ['Pine green', '松绿色'], sky: ['Lake blue', '湖蓝色'], butter: ['Butter yellow', '奶黄色'], teal: ['Teal', '青绿色'], rust: ['Rust', '铁锈红'], mustard: ['Mustard', '芥末黄'],
+  h_done: ['Your hotel is open. It has one room.', '你的酒店开业了，只有一间房。'], h_where: ['Where would you wake up?', '你想在哪里醒来？'],
+  p_done: ['{total} for the whole thing, van included. Pick a place and drive.', '连车一共 {total}。选个地方，开车出发。'],
+  lake: ['A lake at sunrise', '湖边日出'], snow: ['Mountains in the snow', '雪山'], city: ['A city at night', '城市夜景'], lake_s: ['Lake', '湖边'], snow_s: ['Mountains', '雪山'], city_s: ['City', '城市'],
+  driving: ['Driving there', '正在路上'], h_wake: ['Good morning.', '早上好。'], h_wake_city: ['Good evening.', '晚上好。'], p_wake: ['The engine is off and the doors are shut. Have a look outside.', '车熄了火，车门关着。看看外面吧。'],
+  open: ['Open the back doors', '打开后门'], shut: ['Shut the back doors', '关上后门'], out: ['Step outside', '下车看看'], in: ['Back to bed', '回到床上'], on: ['Lamps on', '开灯'], off: ['Lamps off', '关灯'], move: ['Drive somewhere else', '换个地方'],
+  v_lake: ['Sunrise over the lake', '湖上日出'], v_snow: ['Dusk in the mountains', '雪山黄昏'], v_city: ['Rain on the roof, city below', '雨打车顶，脚下是城市'],
+  sum: ['A hotel here costs {price} a night. {n} more like this and the van has paid for itself.', '这里的酒店一晚 {price}。再住 {n} 晚，这辆车就回本了。'], sum1: ['A hotel here costs {price} a night. One more like this and the van has paid for itself.', '这里的酒店一晚 {price}。再住 1 晚，这辆车就回本了。'], sum0: ['You’ve kept {saved} out of hotels. The van has paid for itself.', '你已经省下 {saved} 的酒店钱，这辆车回本了。'],
+  before: ['Hold to see it before', '按住看改造前'], card: ['Save a postcard', '保存明信片'], card_t: ['I woke up here.', '我在这里醒来。'], saved: ['Postcard saved', '明信片已保存'], again: ['Start again', '从头开始'],
+  menu: ['About and restart', '关于与重来'], close: ['Close', '关闭'], sound_on: ['Turn sound on', '打开声音'], sound_off: ['Turn sound off', '关闭声音'], lang: ['中文', 'English'], skip: ['Finish all seven', '一次完成七步'], look: ['Drag to look round. Tap the doors, the bell or the sign.', '拖动可以环顾四周。点一点车门、铃铛或招牌。'],
+  scene: ['A 3D view of the van. Drag or use the arrow keys to look round.', '小货车的 3D 画面。拖动或用方向键环顾四周。'], flat: ['This device can’t show the 3D van, so here are pictures of it.', '此设备无法显示 3D，这里用图片代替。'], bill: ['The bill', '账单'], van: ['The van', '小货车'], total: ['Total', '合计'],
+};
+let zh = false;
+export const setLang = (l) => { zh = l === 'zh'; };
+export const isZh = () => zh;
+export const say = (k, v = {}) => { const w = WORDS[k]; if (!w) throw new Error(`no words for ${k}`); return w[zh ? 1 : 0].replace(/\{(\w+)\}/g, (_, n) => v[n]); };
