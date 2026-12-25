@@ -10,8 +10,8 @@ for p in ('yard', 'lake', 'snow', 'city'):
     for k in EYE:
         a = exr(f'{P}/{p}-{k}.exr')
         if k == 'pano': a = a[:, (np.arange(a.shape[1]) + 0) % a.shape[1]]
-        m = float(np.clip(np.percentile(a.max(-1), 99.93), .5, 14)); w, u, d = np.radians(SPAN[k]); meta[k] = dict(k=round(m, 4), eye=EYE[k], span=[round(float(AIM[k]), 6), *[round(float(x), 6) for x in (w, u, d)]]); im = Image.fromarray((np.cbrt(np.clip(a / m, 0, 1)) * 255 + .5).astype('u1')); im.save(f'{S}/view/{p}-{k}.webp', quality=86, method=6)
-        if k != 'pano': im.resize((im.width * 5 // 8, im.height * 5 // 8), Image.LANCZOS).save(f'{S}/view/s/{p}-{k}.webp', quality=84, method=6)
+        m = float(np.clip(np.percentile(a.max(-1), 99.93), .5, 14)); w, u, d = np.radians(SPAN[k]); meta[k] = dict(k=round(m, 4), eye=EYE[k], span=[round(float(AIM[k]), 6), *[round(float(x), 6) for x in (w, u, d)]]); im = Image.fromarray((np.cbrt(np.clip(a / m, 0, 1)) * 255 + .5).astype('u1')); im.save(f'{S}/view/{p}-{k}.webp', quality=90, method=6)
+        if k != 'pano': im.resize((im.width * 5 // 8, im.height * 5 // 8), Image.LANCZOS).save(f'{S}/view/s/{p}-{k}.webp', quality=89, method=6)
     json.dump(meta, open(f'{S}/view/{p}.json', 'w'), separators=(',', ':'))
 for f in sorted(os.listdir(K)):
     if f.endswith('.png'): im = Image.open(f'{K}/{f}'); im.save(f'{S}/light/{f[:-4]}.webp', quality=93, method=6); im.resize((im.width * 5 // 8, im.height * 5 // 8), Image.LANCZOS).save(f'{S}/light/s/{f[:-4]}.webp', quality=93, method=6)
