@@ -20,7 +20,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 #desk h1 { font: 800 25px/1.12 Overpass, Han, sans-serif; letter-spacing: -.01em; text-wrap: balance; } #desk p { color: var(--soft); max-width: 46ch; } #desk h1 + p { margin-top: 6px; }
 .meter { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; font-size: 15px; color: var(--soft); } .meter b { font-size: 22px; font-weight: 800; color: var(--linen); font-variant-numeric: tabular-nums; margin-left: .35em; }
 .jobs { display: flex; gap: 4px; margin: 0 0 12px; } .jobs i { flex: 1; height: 5px; background: #2b545a; } .jobs i.done { background: var(--tag); } .jobs i.now { background: var(--linen); }
-/* The main button is a motel key tag. */
+/* The main button is a luggage tag. */
 .tag { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; min-height: 58px; margin-top: 14px; padding: 9px 40px 6px 58px; background: #e8743c; color: var(--tagink); font-weight: 800; font-size: 19px; line-height: 1.15; text-align: left; clip-path: polygon(24px 0, calc(100% - 24px) 0, 100% 50%, calc(100% - 24px) 100%, 24px 100%, 0 50%); transition: background .15s; }
 .tag::before { content: ''; position: absolute; left: 24px; top: 50%; width: 16px; height: 16px; margin-top: -8px; border-radius: 50%; background: var(--night); }
 .tag:hover { background: #f28449; } .tag:active { background: #cf5f2a; } .tag:focus-visible { outline: 0; background: var(--brass); } .tag span:last-child:not(:first-child) { font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -39,3 +39,4 @@ dialog { margin: auto; border: 0; padding: 22px; width: min(420px, calc(100% - 3
 }
 @media (max-height: 520px) and (orientation: landscape) { #desk { left: 10px; bottom: 10px; width: 330px; padding: 12px 16px 10px; max-height: calc(100% - 76px); overflow: auto; } #desk h1 { font-size: 20px; } #desk p { font-size: 15px; } .tag { min-height: 48px; margin-top: 8px; font-size: 17px; } .places { gap: 5px; margin-top: 8px; } .places .tag { min-height: 44px; } #top { padding: 10px 10px 0; } #hint { top: 10px; max-width: 260px; } }
 @media (prefers-reduced-motion: reduce) { .keys { animation: none; } #wait { transition: none; } }
+@media (max-width: 819px) and (orientation: portrait) { #flat { height: 58%; } }

@@ -3,7 +3,7 @@ export const VAN = 6500;
 /** The makeover, in the order it happens. */
 export const STEPS = [
   { id: 'paint', price: 420 }, { id: 'timber', price: 680 }, { id: 'bed', price: 890 }, { id: 'kitchen', price: 760 },
-  { id: 'lights', price: 210 }, { id: 'welcome', price: 130 }, { id: 'sign', price: 340 },
+  { id: 'lights', price: 210 }, { id: 'camp', price: 130 }, { id: 'hide', price: 340 },
 ];
 /** What one night in an ordinary hotel costs in each place. Invented, like everything else. */
 export const PLACES = [{ id: 'lake', hotel: 1380 }, { id: 'snow', hotel: 1260 }, { id: 'city', hotel: 980 }];

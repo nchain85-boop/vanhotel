@@ -272,6 +272,13 @@ def yard():
     pal = Mat('pallet'); pal.set(pal.ramp(pal.noise(3, 7, stretch=(1, 9, 9)), [(.3, '#6e5a44'), (.7, '#a68a66')]), .85); [put(box(.10, 1.2, .02, .003).move(1.2 + i * .15, .05, 0).rot(x=-.22).move(0, 0, -4.12), pal) for i in range(8)]; [put(box(1.2, .10, .04, .003).move(1.72, y, -.03).rot(x=-.22).move(0, 0, -4.12), pal) for y in (.1, .6, 1.1)]
     T_ = [put(tuft(s, 30, .2), vcol('w' + str(s), .7, .35), 'tuft') for s in range(3)]; [setattr(t, 'location', (0, 0, -50)) for t in T_]
     for _ in range(240): inst(T_[R.integers(3)], *((-4.7 + abs(R.normal(0, .12)), 0, R.uniform(-4.4, 9)) if R.random() < .4 else (R.uniform(-4.6, 14), 0, -4.4 + abs(R.normal(0, .12)))), R.uniform(.4, 1.5), R.uniform(0, 6))
+    # the open side of the yard: old containers, sheds and a pylon or two, so there is something to see all the way round
+    def tin(name, a, b): m = Mat(name); w = m.n('TexWave'); w.inputs['Scale'].default_value = 1.1; w.wave_profile = 'SIN'; w.bands_direction = 'X'; m.L.new(m.geo.outputs['Position'], w.inputs[0]); m.set(m.ramp(m.noise(.9, 9, stretch=(1, 1, .35)), [(.42, a), (.56, b), (.70, '#5a3420')]), .6, w.outputs['Fac'], .03, .5, metal=.2); return m
+    tins = [tin('tin%d' % i, a, b) for i, (a, b) in enumerate((('#7c3f33', '#8a4a3a'), ('#3d5f70', '#4a6d7c'), ('#7a7f5a', '#8b8f69'), ('#a8a498', '#8f8b7f')))]
+    for x, z, y, a, k in ((-7.5, 17, 0, .12, 0), (-6.9, 17.2, 2.6, .05, 1), (.5, 19, 0, -.08, 2), (8.5, 18, 0, .3, 3), (8.6, 18.1, 2.6, .22, 0), (17, 13, 0, 1.2, 1), (19, 5.5, 0, 1.5, 0), (19.2, 5.2, 2.6, 1.6, 2), (21, -2, 0, 1.4, 3)): put(box(6.06, 2.59, 2.44, .03).rot(y=a).move(x, y, z), tins[k])
+    for x, z, w, h, d, k in ((-26, 44, 26, 8, 14, 3), (6, 52, 34, 7, 14, 1), (42, 36, 22, 9, 26, 3), (54, 2, 16, 7, 30, 2)):
+        put(box(w, h, d, .02).move(x, 0, z), tins[k])
+    for x, z in ((-14, 34), (16, 38), (36, 18)): put(tube([(x, 0, z), (x, 10.5, z)], .14, 8), tins[3]); put(tube([(x - 1.1, 9.8, z), (x + 1.1, 9.8, z)], .07, 6), tins[3])
     world('yard', (.3, .8), .9, ramp=[(.0, '#c9cdd0'), (.3, '#c2c7cc'), (1., '#aab2ba')], cloud=(.35, .7), ccol=('#a9afb5', '#d6d8d8'), cs=.5, sun=(.7, '#fff4e4'), soft=.5, power=.72)
 LIGHT_ONLY = False
 class Enough(Exception): pass

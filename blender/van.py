@@ -1,4 +1,4 @@
-"""Hotel Handbrake: the van, and the hotel inside it. build() gives every piece, tagged with the moving part (node) and the step of the makeover it arrives in (st)."""
+"""Handbrake: the van, and the room inside it. build() gives every piece, tagged with the moving part (node) and the step of the makeover it arrives in (st)."""
 import numpy as np
 from body import *
 SW, RW = (-1.76, -.52, 1.21, 1.68), .62            # rear side window; rear door half width
@@ -96,7 +96,7 @@ def outside():
         r = ring(.44, -.045); keep = r[(r[:, 0] * front > 1.76)]; keep = keep[np.argsort(np.arctan2(keep[:, 2], keep[:, 0] * front - 1.4))]; q = tube(keep, .034, 12, '#efe9dc', 'enamel'); c = q.v[:, 1].mean(); q.v[:, 1] = c + (q.v[:, 1] - c) * 1.75; add(q)
         for s in (-1, 1): e = np.abs(keep[:, 2] - s * .42).argmin(); p = keep[e]; add(slab(-.022, .022, .375, .505, -.03, .03, .014, '#1a1a1c', 'rubber', n=3).move(p[0] + front * .032, 0, p[2]))
         add(slab(-.006, .006, .39, .49, -.215, .215, .004, '#eef0ea' if front > 0 else '#f3c53a', 'enamel').move(front * (abs(keep[:, 0]).max() + .040)))
-        t = letters('ROOM 1', 'Overpass.ttf', .095, .002, INK, 'black', 1.1); t.rot(y=np.pi / 2 * front).move(front * (abs(keep[:, 0]).max() + .0475), .408, 0); add(t)
+        t = letters('HBR 4KE', 'Overpass.ttf', .095, .002, INK, 'black', 1.1); t.rot(y=np.pi / 2 * front).move(front * (abs(keep[:, 0]).max() + .0475), .408, 0); add(t)
     # wheels
     for i, ax in enumerate(AX):
         for s in (-1, 1):
@@ -226,57 +226,53 @@ def lights():
         a = np.array([x, 1.42, zw]); b = np.array([x, 1.46, zw - s * .11]); add(tube(curve([a, (x, 1.415, zw - s * .07), b], 12), .0055, 8, '#c9a24a', 'brass'), 5); n = 20
         def pleat(u, v): t = u * 2 * np.pi; k = .046 + .030 * v; k += .0028 * np.cos(t * 36) * (.6 + .4 * v); return (b[0] + k * np.sin(t), b[1] + .075 - v * .105, b[2] + k * np.cos(t))
         add(sheet(pleat, 144, 4, '#ffffff', 'shade'), 5); add(lathe([(0, .0), (.018, .012), (.022, .030), (.012, .048), (0, .05)], 14, '#ffffff', 'bulb').move(b[0], b[1] - .004, b[2]), 5)
-def reception():
-    """Step 6: a carpet, a bell, a clipped tree and somewhere to sit."""
-    n = 40
-    def f(u, v): z = .96 + v * 1.75; return (.18 + (u - .5) * .74, .012 + .006 * np.sin(v * 23 + u * 2) * np.sin(v * 7) + .004 * np.sin(u * 9 + v * 5), z)
-    q = solid(sheet(f, 12, n, '#ffffff', 'carpet', (.74, 1.75)), .009); add(q, 6)
-    for z in np.linspace(1.10, 2.64, 2):
-        pass
-    # bell on the kitchen counter's neighbour: a small stool
-    sx, sz = -.62, 1.50; add(lathe([(0, 0), (.165, 0), (.17, .012), (.165, .024), (0, .024)], 40, OAK, 'wood').map(1.).move(sx, .56, sz), 6); [add(tube([(sx + .10 * np.cos(a), .56, sz + .10 * np.sin(a)), (sx + .165 * np.cos(a), .0, sz + .165 * np.sin(a))], np.array([.012, .016]), 10, OAK2, 'wood'), 6) for a in (.4, 2.5, 4.6)]
-    by = .584; add(lathe([(0, 0), (.052, 0), (.054, .008), (.046, .013), (0, .013)], 32, '#2a2320', 'enamel').move(sx, by, sz), 6); add(lathe([(.048, .017), (.049, .022), (.042, .040), (.026, .052), (.008, .057), (0, .057)], 36, '#e2b64f', 'brass').move(sx, by, sz), 6, 'bell'); add(lathe([(.005, .055), (.005, .066), (.008, .069), (.007, .074), (0, .076)], 14, '#e2b64f', 'brass').move(sx, by, sz), 6, 'bell')
-    # clipped tree in a pot
-    for tx, tz in ((.98, 1.22),):
-        add(lathe([(0, 0), (.115, 0), (.15, .24), (.158, .25), (.148, .255), (.138, .22), (0, .215)], 36, '#e9e2d4', 'ceramic').move(tx, 0, tz), 6); add(lathe([(.14, .222), (0, .23)], 24, '#2c211a', 'terracotta').move(tx, 0, tz), 6); add(tube([(tx, .22, tz), (tx + .006, .5, tz), (tx, .74, tz)], .012, 8, '#6b4c33', 'wood'), 6)
-        r = np.random.default_rng(6); lv = []
-        for i in range(1500):
-            d = r.normal(0, 1, 3); d /= np.linalg.norm(d); p = d * .175 * r.uniform(.84, 1.03); a = np.cross(d, r.normal(0, 1, 3)); a /= np.linalg.norm(a); a = a * .8 + d * .6; b = np.cross(a, d); s = r.uniform(.011, .018); k = r.uniform(.7, 1.25); v = [p, p + (a + b * .55) * s, p + a * s * 2.1, p + (a - b * .55) * s]; lv.append(M(v, [(0, 1, 2, 3)], None, shade_of('#466f36', k), 'leaf', smooth=0))
-        lv.append(lathe([(0, -.15)] + [(.15 * np.sin(t), -.15 * np.cos(t)) for t in np.linspace(.2, 2.9, 12)] + [(0, .15)], 20, '#22381c', 'leaf')); add(join(lv).move(tx, .88, tz), 6)
-SIGN = []
-def sign():
-    """Step 7: the name on the roof, in bulbs, and painted on the side."""
-    from skimage.morphology import skeletonize
-    z0 = .05; y0 = 2.20
-    for x in np.linspace(-1.22, .46, 5):
-        for z in (-.16, .02): add(tube([(x, 1.985, z), (x, 2.17 if z < 0 else y0 + .55, z)], .011, 8, '#26272b', 'black'), 7)
-        add(tube([(x, 1.99, -.16), (x, y0 + .45, .01)], .008, 6, '#26272b', 'black'), 7)
-    for y, z in ((2.055, .02), (y0 + .50, .02), (2.055, -.16)): add(tube([(-1.30, y, z), (.54, y, z)], .011, 8, '#26272b', 'black'), 7)
-    x = -1.20; size = .93
-    for ch in 'HOTEL':
-        q = letters(ch, 'Bungee-Regular.ttf', size, .10, '#ffffff', 'signface', bevel=.004); lo, hi = q.v.min(0), q.v.max(0); q.move(x - lo[0], y0 - lo[1], z0 + .05); w = hi[0] - lo[0]
-        tris = [q.v[[f[0], f[k], f[k + 1]]] for f in q.f for k in range(1, len(f) - 1) if abs(np.cross(q.v[f[1]] - q.v[f[0]], q.v[f[2]] - q.v[f[0]])[2]) > 1e-9]; res = 260; from skimage.draw import polygon; im = np.zeros((int(.75 * res) + 40, int(w * res) + 40), bool)
-        for t in tris: r, c = polygon((t[:, 1] - y0) * res + 20, (t[:, 0] - x) * res + 20, im.shape); im[r, c] = 1
-        add(q, 7); sk = np.argwhere(skeletonize(im)); pts = []
-        import scipy.ndimage as nd; dist = nd.distance_transform_edt(im); sk = sk[dist[sk[:, 0], sk[:, 1]] > .05 * res * .9]
-        for p in sk[np.argsort(-dist[sk[:, 0], sk[:, 1]] + sk[:, 0] * .02)]:
-            if all(np.hypot(*(p - k)) > .078 * res for k in pts): pts.append(p)
-        for p in pts: X, Y = (p[1] - 20) / res + x, (p[0] - 20) / res + y0; add(lathe([(0.022, 0), (.022, .004), (.016, .006)], 12, '#c9a24a', 'brass').rot(x=np.pi / 2).move(X, Y, z0 + .1045), 7); add(lathe([(.012, .004), (.021, .017), (.020, .032), (.010, .043), (0, .045)], 12, '#ffffff', 'signbulb').rot(x=np.pi / 2).move(X, Y, z0 + .1045), 7); SIGN.append((X, Y, z0 + .12))
-        x += w + .052
-    print('sign ends at', x)
-    # rack with luggage behind the sign
-    for z in (-.60, -.24): add(tube([(-1.85, 2.055, z), (.7, 2.055, z)], .011, 8, '#26272b', 'black'), 7)
-    for x in np.linspace(-1.8, .65, 6): add(tube([(x, 1.99, -.60), (x, 2.055, -.60), (x, 2.055, -.24), (x, 1.99, -.24)], .008, 6, '#26272b', 'black'), 7)
+LANTERN = []
+def chair(c='cushion'):
+    """A folding camp chair, facing +z."""
+    w, h = .26, .42; T = lambda pts, r=.011: tube(np.array(pts, float), r, 10, '#2b2d31', 'black'); o = []
+    for z in (-.20, .20):
+        for s in (-1, 1): o.append(T([(-w * s, .008, z + .012 * s), (w * s, h, z + .012 * s)]))
+        o.append(lathe([(0, -.022), (.013, -.022), (.013, .022), (0, .022)], 14, '#c9a24a', 'brass').rot(x=np.pi / 2).move(0, h / 2, z))
+    for s in (-1, 1):
+        o += [T([(w * s, .010, -.24), (w * s, .010, .24)]), T([(w * s, h, -.25), (w * s, h, .25)], .013), T(curve([(w * s, h, -.22), (w * s, .64, -.235), (w * s * 1.02, .88, -.30)], 10)), T([(w * s, h, .20), (w * s, .64, .20)]), box(.050, .020, .47, .006, 3, OAK, 'wood', 1., 'z').move(w * s, .640, -.01)]
+    def seat(u, v): return (-w + 2 * w * u, h + .012 - .050 * np.sin(np.pi * u) ** 1.1 * (.75 + .25 * np.sin(np.pi * v)), -.235 + .47 * v)
+    def back(u, v): y = .585 + .285 * v; return ((-w + 2 * w * u) * (1 + .02 * v), y - .010 * np.sin(np.pi * u) * v, -.236 - .064 * max(0, (y - .64) / .24) ** 1.2 - .040 * np.sin(np.pi * u))
+    o += [solid(sheet(seat, 20, 14, '#ffffff', c, (.52, .47)), .004), solid(sheet(back, 20, 10, '#ffffff', c, (.52, .29)), .004)]
+    for s in (-1, 1): o.append(tube([(w * s * 1.0, .60 + t * .26, -.236 - .064 * max(0, (.60 + t * .26 - .64) / .24) ** 1.2) for t in np.linspace(0, 1, 7)], .0155, 10, '#ffffff', c))
+    return o
+def camp():
+    """Step 6: two folding chairs, a small table, a lantern and a rug, set out beside the van."""
+    n = 60; cols = [srgb(c) for c in ('#e6dcc4', '#33505a', '#e6dcc4', '#b9803a', '#e6dcc4', '#33505a')]
+    def f(u, v): x = -2.12 + 1.78 * u; z = 1.12 + 1.30 * v; return (x, .011 + .004 * np.sin(x * 9 + z * 3) * np.sin(z * 7) + .010 * max(0, 1 - abs(u - .93) * 22) * np.sin(z * 5) ** 2, z)
+    q = solid(sheet(f, n, 26, '#ffffff', 'carpet', (1.78, 1.30)), .008); u = (q.v[:, 0] + 2.12) / 1.78; k = np.minimum((u * 30).astype(int), 29); pat = [0, 0, 1, 0, 3, 3, 0, 1, 0, 0, 0, 5, 0, 3, 0]; q.c = np.array([cols[pat[i % 15]] for i in k]); add(q, 6)
+    for i in range(44):
+        for z, d in ((1.12, -1), (2.42, 1)): x = -2.10 + i * 1.74 / 43; add(tube([(x, .014, z), (x + R.normal(0, .004), .006, z + d * .045)], .0032, 4, '#e6dcc4', 'carpet', cap=False), 6)
+    for x, z, a in ((-1.66, 1.66, .16), (-.70, 1.80, -.30)): [add(p.rot(y=a).move(x, .010, z), 6) for p in chair()]
+    # table
+    tx, tz = -1.19, 1.62; [add(slab(tx - .20 + i * .081, tx - .20 + i * .081 + .076, .432, .446, tz - .20, tz + .20, .004, OAK if i % 2 else OAK2, 'wood', along='z'), 6) for i in range(5)]
+    for z in (-.15, .15):
+        for s in (-1, 1): add(tube([(tx - .17 * s, .014, tz + z + .010 * s), (tx + .17 * s, .428, tz + z + .010 * s)], .010, 10, '#2b2d31', 'black'), 6)
+    for s in (-1, 1): add(tube([(tx + .17 * s, .428, tz - .19), (tx + .17 * s, .428, tz + .19)], .009, 8, '#2b2d31', 'black'), 6)
+    # lantern
+    lx, lz, y = tx - .07, tz - .06, .446; P = lambda q: add(q.move(lx, y, lz), 6)
+    P(lathe([(0, 0), (.056, 0), (.060, .006), (.058, .034), (.046, .044), (.042, .050), (0, .050)], 36, '#c98a2a', 'enamel')); P(lathe([(.040, .050), (.047, .085), (.047, .115), (.038, .150), (0, .150)], 32, '#ffffff', 'lanternglass')); P(lathe([(.050, .148), (.052, .154), (.036, .172), (.022, .180), (.022, .194), (.028, .197), (.024, .204), (0, .206)], 36, '#c98a2a', 'enamel'))
+    for a in np.arange(4) * np.pi / 2 + .5: P(tube([(.050 * np.cos(a), .046, .050 * np.sin(a)), (.055 * np.cos(a), .10, .055 * np.sin(a)), (.049 * np.cos(a), .152, .049 * np.sin(a))], .0024, 6, '#8d6322', 'brass'))
+    P(tube(curve([(-.052, .152, 0), (-.060, .22, .008), (0, .275, .016), (.060, .22, .008), (.052, .152, 0)], 26), .003, 7, '#3a3a3c', 'steel')); LANTERN.append((lx, y + .10, lz))
+    add(mug('#b9cdc6').rot(y=-.6).move(tx + .10, y, tz + .07), 6); add(slab(-.075, .075, 0, .022, -.10, .10, .003, '#8c3b2a', 'paper').rot(y=.35).move(tx + .09, y, tz - .10), 6); add(slab(-.071, .077, .003, .019, -.096, .096, .002, '#efe7d6', 'paper').rot(y=.35).move(tx + .092, y, tz - .10), 6)
+def rack():
+    """Step 7: a roof rack with old suitcases, so it looks like any family van. The blinds that go with it are drawn in the page."""
+    for z in (-.42, .42): add(tube([(-1.62, 2.055, z), (.62, 2.055, z)], .011, 8, '#26272b', 'black'), 7)
+    for x in np.linspace(-1.56, .56, 6): add(tube([(x, 1.985, -.42), (x, 2.055, -.42), (x, 2.055, .42), (x, 1.985, .42)], .008, 6, '#26272b', 'black'), 7)
     def case(x, y, z, w, h, d, c, a=0):
         for q in (slab(-w / 2, w / 2, 0, h, -d / 2, d / 2, .022, c, 'leather', .3, n=3), slab(-w / 2 - .002, w / 2 + .002, h * .56, h * .56 + .006, -d / 2 - .002, d / 2 + .002, .001, INK, 'black'), *[slab(t - .012, t + .012, -.002, h + .003, -d / 2 - .003, d / 2 + .003, .002, '#8a5a34', 'leather') for t in (-w * .3, w * .3)], tube(curve([(-.05, h * .5, d / 2 + .0), (-.045, h * .5, d / 2 + .03), (.045, h * .5, d / 2 + .03), (.05, h * .5, d / 2)], 12), .006, 8, '#8a5a34', 'leather')): add(q.rot(y=a).move(x, y, z), 7)
-    case(-1.52, 2.068, -.42, .58, .19, .36, '#7d3b2b', .04); case(-1.54, 2.262, -.43, .44, .15, .30, '#c79a55', -.08); case(.30, 2.068, -.42, .50, .24, .32, '#3f5a52', .02)
-    t = letters('Handbrake', 'Bungee-Regular.ttf', .20, .0016, '#ffffff', 'lettering'); c = (t.v[:, 0].min() + t.v[:, 0].max()) / 2; t.v[:, 0] = .18 + (t.v[:, 0] - c) * .94 / np.ptp(t.v[:, 0]); t.move(0, .74, W + .0012); add(t, 7, 'slide')   # on the sliding door
+    case(-1.18, 2.068, .06, .62, .19, .42, '#7d3b2b', .04); case(-1.20, 2.262, .05, .46, .15, .33, '#c79a55', -.08); case(-.42, 2.068, .04, .54, .24, .38, '#3f5a52', .03)
+    bed_ = lathe([(0, 0), (.070, 0), (.078, .010), (.078, .56), (.070, .57), (0, .57)], 30, '#5d6b3c', 'cotton').rot(x=np.pi / 2).move(.20, 2.146, -.29); add(bed_, 7); [add(lathe([(.079, 0), (.0805, .002), (.0805, .022), (.079, .024)], 30, '#8a5a34', 'leather').rot(x=np.pi / 2).move(.20, 2.146, z), 7) for z in (-.16, .12)]
 def junk():
     q = lambda x: add(x, -1, 'junk'); r = np.random.default_rng(1)
     for x, y, z, w, h, d, a in ((-1.55, .50, -.42, .50, .36, .42, .1), (-1.50, .86, -.45, .36, .26, .34, -.25), (-.95, .50, -.50, .42, .30, .36, -.12)): q(box(w, h, d, .006, 2, shade_of('#b08a5c', r.uniform(.85, 1.05)), 'card', .4).rot(y=a).move(x, y, z)); q(box(w * .98, .002, .05, 0, 1, '#cdb48a', 'card').rot(y=a).move(x, y + h + .001, z))
     q(lathe([(0, 0), (.085, 0), (.087, .006), (.085, .19), (.088, .195), (.080, .197), (.078, .18), (0, .18)], 32, '#c8c8c4', 'steel').move(-1.1, .50, .30)); q(lathe([(.20, 0), (.30, .01), (.315, .08), (.30, .16), (.20, .17), (.19, .08), (.20, 0)], 40, '#1b1c1e', 'rubber').move(-.35, .50, -.42))
 def build():
-    S.clear(); BULBS.clear(); SIGN.clear(); shell(); outside(); cab(); lining(); bed(); cabinet(); kitchen(); curtains(); lights(); reception(); sign(); junk(); return S
+    S.clear(); BULBS.clear(); LANTERN.clear(); shell(); outside(); cab(); lining(); bed(); cabinet(); kitchen(); curtains(); lights(); camp(); rack(); junk(); return S
 if __name__ == '__main__':
     clear(); s = build(); print(len(s), 'pieces', sum(len(f) - 2 for q in s for f in q.f), 'triangles'); from collections import Counter; c = Counter()
     for q in s: c[q.st, q.m] += sum(len(f) - 2 for f in q.f)

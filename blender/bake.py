@@ -1,5 +1,5 @@
 """Lay the van out flat, bake the light that reaches it in every place, and write the meshes: python bake.py OUT [size] [samples] [states...]"""
-import sys, json, gzip, time, numpy as np, bpy
+import os, sys, json, gzip, time, numpy as np, bpy
 from collections import defaultdict
 from van import *
 import van, scenery, oidn
@@ -7,7 +7,7 @@ from look import pose, TINT
 from PIL import Image
 from scipy.ndimage import distance_transform_edt
 OUT = sys.argv[1]; SZ = int(sys.argv[2]) if len(sys.argv) > 2 else 1024; SPP = int(sys.argv[3]) if len(sys.argv) > 3 else 40; ONLY = sys.argv[4:]; t0 = time.time(); clear(); pieces = build(); sc = bpy.context.scene; V = lambda *a: print(*a, round(time.time() - t0), 's', flush=True)
-HULL = lambda q: q.st in (0, 2); LOOSE = ('slide', 'doorF', 'doorN'); TINY = {'black': .25, 'chrome': .3, 'bulb': .2, 'signbulb': .2, 'glass': 0, 'leaf': .45, 'brass': .4, 'strip': .3, 'rubber': .4, 'lens': .3, 'steel': .4, 'mirror': .2}
+HULL = lambda q: q.st in (0, 2); LOOSE = ('slide', 'doorF', 'doorN'); TINY = {'black': .25, 'chrome': .3, 'bulb': .2, 'lanternglass': .2, 'glass': 0, 'leaf': .45, 'brass': .4, 'strip': .3, 'rubber': .4, 'lens': .3, 'steel': .4, 'mirror': .2}
 def bmat():
     m = bpy.data.materials.new('b'); m.use_nodes = True; nt = m.node_tree; a = nt.nodes.new('ShaderNodeVertexColor'); a.layer_name = 'Col'; d = nt.nodes.new('ShaderNodeBsdfDiffuse'); nt.links.new(a.outputs[0], d.inputs[0]); nt.links.new(d.outputs[0], nt.nodes['Material Output'].inputs[0]); t = nt.nodes.new('ShaderNodeTexImage'); t.name = 'T'; nt.nodes.active = t; return m
 BM = bmat(); groups = {'hull': [], 'goods': []}
@@ -34,11 +34,14 @@ for g, qs in groups.items():
     for q in qs: u = q.o.data.uv_layers['light'].data; a = np.empty(len(u) * 2, 'f4'); u.foreach_get('uv', a); q.ul = a.reshape(-1, 2)
     V('laid out', g)
 # ---- write the meshes
-bag = defaultdict(list); [bag[(q.big, q.st, q.node, q.m)].append(q) for q in pieces]; blob = bytearray(); meta = {'meshes': [], 'light': {}, 'bulbs': np.round(BULBS, 4).tolist(), 'sign': np.round(SIGN, 4).tolist()}
+bag = defaultdict(list); [bag[(q.big, q.st, q.node, q.m)].append(q) for q in pieces]; blob = bytearray(); meta = {'meshes': [], 'light': {}, 'bulbs': np.round(BULBS, 4).tolist(), 'lantern': np.round(LANTERN, 4).tolist()}
 def add_(a):
     while len(blob) % 4: blob.append(0)
     o = len(blob); blob.extend(np.ascontiguousarray(a).tobytes()); return o
-def indoors(p): return (p[:, 1] > .497) & (p[:, 1] < 1.93) & (np.abs(p[:, 2]) < W - inset(p[:, 1]) - .02) & (p[:, 0] > -(L - inset(p[:, 1]) - .02)) & (p[:, 0] < 1.9 - nose(p[:, 1]))
+def indoors(p):
+    """Inside the van's skin, allowing for its rounded corners."""
+    d = inset(p[:, 1]) + .02; a, b = L - d, W - d; x = p[:, 0] + np.where(p[:, 0] > 0, nose(p[:, 1]) * ss(.5, 1.95, p[:, 0]), 0); r = np.where(x > 0, .30, .13)
+    u, w = np.abs(x) - (a - r), np.abs(p[:, 2]) - (b - r); corner = (u > 0) & (w > 0); return (p[:, 1] > .497) & (p[:, 1] < 1.93) & np.where(corner, np.hypot(u, w) < r - .003, (u < r) & (w < r))
 for (g, st, node, m), qs in bag.items():
     rows, tris, base = [], [], 0
     for q in qs:
@@ -61,21 +64,21 @@ def surroundings(place):
     wd = bpy.data.worlds.new('n'); sc.world = wd; wd.use_nodes = True; nt = wd.node_tree; e = nt.nodes.new('ShaderNodeTexEnvironment'); e.image = im; mp = nt.nodes.new('ShaderNodeMapping'); tc = nt.nodes.new('ShaderNodeTexCoord'); mp.vector_type = 'POINT'; mp.inputs['Rotation'].default_value = (0, 0, 0); nt.links.new(tc.outputs['Generated'], mp.inputs[0]); nt.links.new(mp.outputs[0], e.inputs[0]); nt.links.new(e.outputs[0], nt.nodes['Background'].inputs[0]); wd.cycles.sampling_method = 'MANUAL'; wd.cycles.sample_map_resolution = 512
     give(M([(-9, 0, -7), (9, 0, -7), (9, 0, 9), (-9, 0, 9)], [(3, 2, 1, 0)], None, {'yard': '#8d8b85', 'lake': '#5f5f35', 'snow': '#eef2f8', 'city': '#242529'}[place], 'ground'), 'g')
     if place == 'yard': [give(b, 'wall') for b in (box(.3, 3.1, 24, 0, c='#96553f', m='wallside').move(-4.9, 0, 3), box(30, 3.1, .3, 0, c='#96553f', m='wallside').move(10, 0, -4.6))]
-PANO = '/home/user/work/pano'
+PANO = os.environ.get('PANO', '/home/user/work/pano')
 sc.render.engine = 'CYCLES'; cy = sc.cycles; cy.samples = SPP; cy.use_adaptive_sampling = False; cy.max_bounces = 6; cy.diffuse_bounces = 5; cy.sample_clamp_indirect = 5; cy.transparent_max_bounces = 4; sc.render.bake.margin = 0; sc.render.use_persistent_data = True
-STATES = ('lamps', 'sign', 'lake', 'yardbare', 'yard', 'snow', 'city')     # yard comes straight after yardbare, because it puts the colours back
+STATES = ('lamps', 'lantern', 'lake', 'yardbare', 'yard', 'snow', 'city')     # yard comes straight after yardbare, because it puts the colours back
 lib = json.load(open(f'{OUT}/light.json')) if ONLY and __import__('os').path.exists(f'{OUT}/light.json') else {}
 for state in STATES:
     if ONLY and state not in ONLY: continue
     keep = set(bpy.data.objects); place = state.replace('bare', ''); bare = state == 'yardbare'
-    if state in ('lamps', 'sign'):
+    if state in ('lamps', 'lantern'):
         wd = bpy.data.worlds.new('n'); sc.world = wd; wd.use_nodes = True; wd.node_tree.nodes['Background'].inputs[1].default_value = 0; gm = bpy.data.materials.new('g'); gm.use_nodes = True; o = give(M([(-9, 0, -9), (9, 0, -9), (9, 0, 9), (-9, 0, 9)], [(3, 2, 1, 0)], None, '#6a6a64', 'ground'), 'g')
         if state == 'lamps':
             for s in (-1, 1):
                 l = scenery.lamp((-.6, 1.858, s * .60), '#ffffff', 7, kind='AREA', to=(-.6, 0, s * .45)); l.data.shape = 'RECTANGLE'; l.data.size = .02; l.data.size_y = 2.6; l.rotation_euler = (0, 0, np.pi / 2)
                 scenery.lamp((-.455, 1.462, s * (W - .062 - .055 - .11)), '#ffffff', 1.5, .02)
             for p in BULBS: scenery.lamp(p, '#ffffff', .11, .012)
-        else: [scenery.lamp((p[0], p[1], p[2] + .03), '#ffffff', .8, .02) for p in SIGN]
+        else: [scenery.lamp(p, '#ffffff', 5., .035) for p in van.LANTERN]
     else: surroundings(place)
     for q in pieces:     # before the makeover the van is a tired white, inside and out
         if q.m == 'body' and (bare or state == 'yard'):
@@ -87,7 +90,7 @@ for state in STATES:
             cps = []
             for q in groups[g]:
                 q.o.hide_render = True
-                off = q.m in ('glass', 'bulb', 'signbulb', 'strip') or (q.st == -1 and not bare) or (q.st > 0 and bare) or (state == 'lamps' and q.m == 'shade') or q.node in LOOSE
+                off = q.m in ('glass', 'bulb', 'lanternglass', 'strip') or (q.st == -1 and not bare) or (q.st > 0 and bare) or (state == 'lamps' and q.m == 'shade') or q.node in LOOSE
                 if q.m == 'glass' or off != (kind == 'loose'): continue
                 k = q.o.copy(); k.data = q.o.data.copy(); sc.collection.objects.link(k); k.hide_render = False; k.data.uv_layers.active = k.data.uv_layers['light']; cps.append(k)
             bpy.ops.object.select_all(action='DESELECT'); [k.select_set(True) for k in cps]; bpy.context.view_layer.objects.active = cps[0]; bpy.ops.object.join(); k = bpy.context.view_layer.objects.active; k.visible_shadow = k.visible_diffuse = kind == 'still'; k.data.uv_layers.active = k.data.uv_layers['light']; flat[g, kind] = k

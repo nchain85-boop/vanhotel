@@ -1,9 +1,9 @@
 """Quick pictures while modelling: python look.py OUT.png VIEW [width]"""
 import sys, bpy, numpy as np, mathutils
 from van import *
-VIEWS = {'out': ((-3.3, 1.75, 6.2), (-.15, 1.2, .2), 36), 'front': ((4.6, 1.6, 4.6), (0, 1.1, 0), 36), 'rear': ((-5.2, 1.7, 3.0), (0, 1.1, 0), 34), 'in': ((.50, 1.50, -.10), (-2.4, 1.12, -.08), 84), 'side': ((.2, 1.5, 7.2), (-.1, 1.25, 0), 32), 'kit': ((.5, 1.75, 3.0), (.05, .9, .6), 45), 'eye': ((-.2, 1.55, 3.6), (-.3, 1.15, 0), 48)}
+VIEWS = {'camp': ((-1.6, 1.55, 4.6), (-1.0, .75, 1.2), 42), 'far': ((-1.5, 2.2, -6.6), (0, 1.1, 0), 36), 'out': ((-3.3, 1.75, 6.2), (-.15, 1.2, .2), 36), 'front': ((4.6, 1.6, 4.6), (0, 1.1, 0), 36), 'rear': ((-5.2, 1.7, 3.0), (0, 1.1, 0), 34), 'in': ((.50, 1.50, -.10), (-2.4, 1.12, -.08), 84), 'side': ((.2, 1.5, 7.2), (-.1, 1.25, 0), 32), 'kit': ((.5, 1.75, 3.0), (.05, .9, .6), 45), 'eye': ((-.2, 1.55, 3.6), (-.3, 1.15, 0), 48)}
 RGH = dict(chrome=(1, .08), brass=(1, .25), steel=(1, .35), body=(0, .22), glass=(0, .02), enamel=(0, .2), ceramic=(0, .2), rubber=(0, .7), leather=(0, .5), mirror=(1, .02), signface=(0, .3), rim=(0, .3), stone=(0, .3), wood=(0, .45), floor=(0, .4))
-TINT = dict(duvet='#e9e4da', throw='#b8452c', cushion='#2f5d62', curtain='#efe3c8', cupboard='#2f5d62', carpet='#a3202a', signface='#d23a2a', lettering='#f1e6d2', rim='#f1e6d2', shade='#f7e7c6', lens='#ffffff')
+TINT = dict(duvet='#e9e4da', throw='#b8452c', cushion='#2f5d62', curtain='#efe3c8', cupboard='#2f5d62',  rim='#f1e6d2', shade='#f7e7c6', lens='#ffffff')
 def show(out, view, w=900, opened=True, stage=9):
     clear(); s = build(); sc = bpy.context.scene
     for q in s:
@@ -13,7 +13,7 @@ def show(out, view, w=900, opened=True, stage=9):
         if q.m == 'body': y = q.v[:, 1:2]; q.c = np.where(y > BELT + .003, srgb(CREAM), srgb(ORANGE))
         pose(q, opened); o = give(q, q.m); me = o.data; m = me.materials[0]; b = m.node_tree.nodes.get('Principled BSDF')
         if b and q.m in RGH: b.inputs['Metallic'].default_value, b.inputs['Roughness'].default_value = RGH[q.m]
-        if b and q.m in ('bulb', 'signbulb', 'strip'): b.inputs['Emission Color'].default_value = (1, .55, .22, 1); b.inputs['Emission Strength'].default_value = 9
+        if b and q.m in ('bulb', 'lanternglass', 'strip'): b.inputs['Emission Color'].default_value = (1, .55, .22, 1); b.inputs['Emission Strength'].default_value = 9
         if q.m == 'glass': m.node_tree.nodes['Material Output']; nt = m.node_tree; g = nt.nodes.new('ShaderNodeBsdfGlossy'); g.inputs['Roughness'].default_value = .0; t = nt.nodes.new('ShaderNodeBsdfTransparent'); x = nt.nodes.new('ShaderNodeMixShader'); fr = nt.nodes.new('ShaderNodeFresnel'); nt.links.new(fr.outputs[0], x.inputs[0]); nt.links.new(t.outputs[0], x.inputs[1]); nt.links.new(g.outputs[0], x.inputs[2]); nt.links.new(x.outputs[0], nt.nodes['Material Output'].inputs[0])
         sm = q.smooth; me.polygons.foreach_set('use_smooth', np.ones(len(me.polygons), bool)); bpy.context.view_layer.objects.active = o; o.select_set(True)
         if sm < 180: bpy.ops.object.shade_smooth_by_angle(angle=np.radians(sm))
