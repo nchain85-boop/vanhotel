@@ -57,7 +57,7 @@ def shell():
     zz = lambda y, o=0: W - float(inset(y)) + o
     add(wire(np.array([(x, BELT + .004, zz(BELT + .004, .004)) for x in np.linspace(DOOR[0] + .01, DOOR[1] - .01, 6)]), .0075, 'chrome', '#ececec', 6, 'slide', False))
     for s, n in ((-1, 'doorF'), (1, 'doorN')): add(wire(np.array([(-(L - inset(BELT + .004) + .004), BELT + .004, s * z) for z in np.linspace(.012, RW - .012, 4)]), .0075, 'chrome', '#ececec', 6, n, False))
-    gut = ring(SHOULD + .055, -.008); add(wire(gut, .008, 'body', '#ffffff', 6))
+    gut = ring(SHOULD + .055, -.008); add(wire(gut, .008, 'trim', '#ffffff', 6))
     add(slab(-1.72, -.36, .985, 1.012, zz(1, -.004), zz(1, .010), .004, '#dddddd', 'chrome')); add(slab(-1.70, -.38, .994, 1.003, zz(1, .008), zz(1, .0115), .001, '#0a0a0a', 'black'))
     # handles, hinges, fuel flap
     def handle(x, y, z, node='', turn=0):

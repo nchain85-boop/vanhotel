@@ -42,7 +42,12 @@ def indoors(p):
     """Inside the van's skin, allowing for its rounded corners."""
     d = inset(p[:, 1]) + .02; a, b = L - d, W - d; x = p[:, 0] + np.where(p[:, 0] > 0, nose(p[:, 1]) * ss(.5, 1.95, p[:, 0]), 0); r = np.where(x > 0, .30, .13)
     u, w = np.abs(x) - (a - r), np.abs(p[:, 2]) - (b - r); corner = (u > 0) & (w > 0); return (p[:, 1] > .497) & (p[:, 1] < 1.93) & np.where(corner, np.hypot(u, w) < r - .003, (u < r) & (w < r))
+def tuck(p):
+    """Keep the lining inside the rounded back corners."""
+    d = inset(p[:, 1]) + .012; r = .138; cx, cz = -(L - d - r), W - d - r; u, w = cx - p[:, 0], np.abs(p[:, 2]) - cz; h = np.hypot(u, w); k = np.where((u > 0) & (w > 0) & (h > r), r / np.maximum(h, 1e-6), 1); q = p.copy(); far = k < 1; q[far, 0] = (cx - u * k)[far]; q[far, 2] = (np.sign(p[:, 2]) * (cz + w * k))[far]; return q
 for (g, st, node, m), qs in bag.items():
+    if st == 2:
+        for q in qs: q.rest = tuck(np.asarray(q.rest))
     rows, tris, base = [], [], 0
     for q in qs:
         li = np.concatenate([np.array(f) for f in q.f]); uv = q.uv if q.uv is not None else np.zeros((len(q.v), 2)); c = q.c[li]; r = np.c_[q.rest[li], q.nm, uv[li], q.ul, c, indoors(q.rest)[li]]; k = 0; t = []
